@@ -8,7 +8,7 @@ function Picture({sheet, index}:{sheet:Sheet,index:number}) {
   const start = index < 2 ? 0 : split
   const height = index < 2 ? split : 100 - split
   return <span className="picture">
-    <img src={'assets/'+sheet+'.png'} loading="lazy" alt={plates[sheet][index][2]}
+    <img src={'assets/'+sheet+'.webp'} loading="lazy" alt={plates[sheet][index][2]}
       style={{left:index%2 ? '-100%' : '0',top:(-100*start/height)+'%',height:(10000/height)+'%'}}/>
   </span>
 }
@@ -61,8 +61,8 @@ export function Training(){
   const change=(shape:Shape)=>save([...history,shape])
   return <div className="spread training">
     <div className="trainer" role="img" aria-label={'Training maple. Remaining shoots: '+names.filter((_,i)=>!cut.includes(i)).join(', ')+(!cut.includes(2)?'. Right shoot at '+angle+' degrees from original.':'')}>
-      <img src="assets/training.png" alt="" loading="lazy" style={{clipPath:'polygon(0 57%,47.7% 57%,47.7% 53.1%,51.3% 53.1%,51.3% 57%,100% 57%,100% 100%,0 100%)'}}/>
-      {limbs.map((clipPath,i)=><img key={i} src="assets/training.png" alt="" loading="lazy"
+      <img src="assets/training.webp" alt="" loading="lazy" style={{clipPath:'polygon(0 57%,47.7% 57%,47.7% 53.1%,51.3% 53.1%,51.3% 57%,100% 57%,100% 100%,0 100%)'}}/>
+      {limbs.map((clipPath,i)=><img key={i} src="assets/training.webp" alt="" loading="lazy"
         style={{clipPath,opacity:cut.includes(i)?0:1,transform:'rotate('+(i===2?angle:0)+'deg)'}}/>)}
     </div>
     <article>

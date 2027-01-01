@@ -23,7 +23,7 @@ Use the same contents panel everywhere. Open it on “This chapter” while read
 
 - On the cover, retain the small wordmark and Index control. Once the title leaves view, show a slim running heading with plant name, active section and Index. Make the plant name open Plants, the section name open the outline, and the wordmark return to the opening.
 - Desktop uses a side panel. On a phone use a full-height sheet with the same order and a visible close action. Focus the active entry when opening the outline. Escape, Close and browser Back dismiss the panel and restore focus and position.
-- Keep native scrolling. Use chapter numbers, section numerals, figure captions and page margins for the book feel. No page-turn gesture is required. Diagrams never capture normal vertical scrolling.
+- The reader is a page-turning book. Turn pages with the edges, arrow keys or a swipe. On small screens a long page scrolls instead of shrinking below 85%.
 - Show a short next-section link after each section. End each chapter with the next published plant, a contents link and a return to the top. At the last chapter, offer the notebook and contents instead of looping.
 - Switching via Plants starts at the chosen cover. “Read this topic in…” deliberately preserves the subject. Offer only exact matches among published sections. If none exist, omit this link. Back returns to the original figure and scroll position.
 

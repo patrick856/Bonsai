@@ -14,6 +14,10 @@ export function imprint(reader:HTMLElement){
  const print=reader.cloneNode(true) as HTMLElement
  print.querySelectorAll('.breeze,.edgeTurn,dialog').forEach(el=>el.remove())
  print.querySelectorAll('img').forEach(img=>img.loading='eager')
+ // A clone starts at the top, so keep the reader's scroll position on the turning sheet.
+ const top=reader.querySelector('.paper')?.scrollTop
+ const page=print.querySelector<HTMLElement>('.paper>*:not(.breeze)')
+ if(top&&page)page.style.translate='0 '+(-top)+'px'
  return print
 }
 function mount(parent:HTMLElement,print:HTMLElement){
