@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Botanical book · Navigation study</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#25271c;background:#faf3e5;font:19px/1.5 Georgia,serif}a,button{color:inherit;font:inherit;background:none;border:none;padding:0;cursor:pointer;text-decoration:none}a:hover,button:hover,[aria-current]{color:#913e25;text-decoration:underline;text-underline-offset:.24em}
+header,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:16px}header{position:sticky;top:0;background:#faf3e5f7;padding:15px 5vw;border-bottom:1px solid #33281133;z-index:1}header a:first-child{font-size:28px;letter-spacing:-.05em}
+main{display:grid;grid-template-columns:1fr 1fr;align-items:center;min-height:calc(100svh - 165px);padding:3vh 6vw;gap:3vw}img,svg{width:100%;max-height:65svh;object-fit:contain}
+h1,h2{font-weight:400;letter-spacing:-.06em;line-height:.94;margin:20px 0}h1{font-size:clamp(55px,7.7vw,155px)}h2{font-size:46px}small{display:block;font:12px/1.6 system-ui;letter-spacing:.16em;text-transform:uppercase;color:#79503d}p{max-width:40ch}main a{display:block;margin:1em 0;color:#8c3922}
+footer{margin:0 5vw;padding:16px 0;border-top:1px solid #33281133;font-size:16px}dialog{background:#fff9ed;color:inherit;margin:0 0 0 auto;width:min(490px,100%);max-width:100%;max-height:100dvh;height:100dvh;padding:32px;border:0}dialog::backdrop{background:#191a1466}dialog nav{margin:30px 0;font-size:17px}#entries a{display:block;padding:12px 0;border-bottom:1px solid #33281133}#entries i{display:block;font-size:16px}details{margin:18px 0}summary{cursor:pointer}details a{margin-left:1em}body:has(dialog[open]){overflow:hidden}
+@media(max-width:740px){main{grid-template-columns:1fr;padding:6vw}img,svg{max-height:39svh}header{font-size:15px}header a:first-child{font-size:21px}footer small{font-size:10px}dialog{padding:20px}footer{flex-wrap:wrap}}
+</style>
+<header><a href="#maple">Bonsai</a><button id="plant"></button><button id="index">Index ☰</button></header>
+<main id="page" tabindex="-1"></main>
+<footer><small>Navigation study · sample pages</small><span id="returnLink"></span><button id="browse">All plants ↗</button></footer>
+<dialog aria-label="Book index"><div style="display:flex;justify-content:space-between"><small>Book index</small><button id="close">Close ×</button></div><nav></nav><div id="entries"></div></dialog>
+<script>
+const book={
+ maple:['Japanese maple','Acer palmatum',{
+ origins:['Origins','Where does this tree grow in the wild?'],
+ cycle:['From seed to tree','What happens after a winged fruit lands?'],
+ anatomy:['Anatomy','How do you recognise a maple leaf?'],
+ water:['Water transport','How does water reach the highest leaf?'],
+ seasons:['The passing seasons','What changes before a leaf falls?'],
+ care:['Growing & care','How does growing in a pot change watering?'],
+ bonsai:['The art of bonsai','How does pruning alter the shape of the crown?'],
+ study:['Field study','Which buds open first in spring?'],
+ sources:['Sources & credits','Where can I check the evidence?']}],
+ fern:['Lady fern','Athyrium filix-femina',{
+ origins:['Woodland habitat','Where would you look for a fern?'],
+ anatomy:['A closer look at a frond','Which parts make up a frond?'],
+ cycle:['From spore to fern','How does a fern reproduce without seeds?'],
+ water:['Water in the frond','How does water reach the tip of a frond?'],
+ care:['Growing in shade','What should I observe about moisture and shade?'],
+ study:['Field study','How quickly does a frond unfurl?'],
+ sources:['Sources & credits','Where would the evidence appear?']}]
+}
+const topics={origins:'Habitat',cycle:'Life cycles',anatomy:'Anatomy',water:'Water transport',seasons:'Seasons',care:'Cultivation',bonsai:'Bonsai',study:'Field studies'}
+const $=s=>document.querySelector(s), modal=$('dialog')
+let id,part,plant,other,keys
+const link=(p,k,label)=>'<a href="#'+p+(k?'/'+k:'')+'">'+label+'</a>'
+function draw(){
+ modal.close()
+ const [p,k]=location.hash.slice(1).split('/')
+ id=Object.hasOwn(book,p)?p:'maple'
+ other=id==='maple'?'fern':'maple'
+ plant=book[id];keys=Object.keys(plant[2]);part=keys.includes(k)?k:''
+ const n=keys.indexOf(part), next=keys[n+1], entry=plant[2][part]
+ $('#plant').textContent=plant[0]+' ▾'
+ $('#returnLink').outerHTML=link(id,keys[n-1],n<1?'Chapter cover':'← '+plant[2][keys[n-1]][0]).replace('<a ','<a id="returnLink" '+(!part?'hidden ':''))
+ const cross=topics[part]&&book[other][2][part]?link(other,part,'Read about '+topics[part].toLowerCase()+' in '+book[other][0].toLowerCase()+' ↗'):''
+ const art=id==='maple'?'<img alt="Maple study" src="../public/assets/'+({anatomy:'branch',origins:'valley'}[part]||'maple')+'.png">':
+ '<svg viewBox="0 0 360 400" aria-label="Schematic sample fern" role="img"><g fill="#526645" transform="rotate(15 180 200)"><path d="M180 385Q143 188 180 28" fill="none" stroke="#495534" stroke-width="4"/>'+
+ Array.from({length:19},(_,i)=>[-1,1].map(d=>'<path transform="translate('+(180-18*Math.sin(i*.14))+' '+(46+i*15)+') scale('+(d*(.2+.85*Math.sin(i*.14)))+' 1)" d="M0 0Q48 -42 132 -51Q82 -18 0 4"/>').join('')).join('')+'</g></svg>'
+ $('#page').innerHTML='<article><small>Chapter 0'+(id==='maple'?1:2)+(part?' · Section 0'+(n+1):'')+(id==='fern'?' · Test chapter':'')+'</small><h1>'+(entry?entry[0]:plant[0])+'</h1><i>'+plant[1]+'</i><p>'+(entry?entry[1]:'')+'</p>'+ (next?link(id,next,(part?'Next · ':'Begin · ')+plant[2][next][0]+' →'):id==='maple'?link('fern','','Next chapter · Lady fern →'):'<button onclick="panel(1)">Return to contents →</button>')+cross+'</article>'+art
+ window.scrollTo(0,0)
+}
+function panel(tab){
+ $('nav').innerHTML=['This chapter','Plants','Topics'].map((t,i)=>'<button '+(tab===i?'aria-current="page"':'')+' onclick="panel('+i+')">'+t+'</button>').join('')
+ const plants=Object.keys(book)
+ $('#entries').innerHTML=tab===0?'<h2>'+plant[0]+'</h2>'+['',...keys].map((k,i)=>link(id,k,(i?'0'+i+'　'+plant[2][k][0]:'Chapter cover')+(part===k?'　•':''))).join(''):tab===1?'<h2>Contents</h2>'+plants.map((p,i)=>link(p,'','0'+(i+1)+'　'+book[p][0]+'<i>'+book[p][1]+'</i>')).join(''):'<h2>By topic</h2>'+Object.entries(topics).map(([k,t])=>'<details><summary>'+t+'</summary>'+plants.filter(p=>book[p][2][k]).map(p=>link(p,k,book[p][0]+'<i>'+book[p][2][k][0]+'</i>')).join('')+'</details>').join('')
+ if(!modal.open)modal.showModal()
+ $('nav button[aria-current]').focus()
+}
+$('#index').onclick=()=>panel(0)
+$('#browse').onclick=$('#plant').onclick=()=>panel(1)
+$('#close').onclick=()=>modal.close()
+$('#entries').onclick=e=>{if(e.target.closest('a'))modal.close()}
+window.onhashchange=draw
+draw()
+</script>
+</html>
+

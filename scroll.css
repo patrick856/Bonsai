@@ -1,0 +1,102 @@
+/* The paper spans the full chapter. Keep blends outside isolated stacking contexts. */
+body{background:linear-gradient(90deg,#99581916,transparent 6% 94%,#99581916),linear-gradient(#fff6e5, #f6e9d2 34%, #fbefdb 66%, #f6ead4)}
+header{transition:padding .35s,font-size .35s}
+header i{display:none}
+header.reading{padding:12px 4.2vw 24px;background:linear-gradient(var(--paper) 25%,#f9efdded 61%,transparent);font-size:24px}
+header.reading i{display:block;position:absolute;left:50%;transform:translateX(-50%);font-size:17px;letter-spacing:.015em;white-space:nowrap}
+header.reading button{font-size:18px}
+nav a[aria-current]{color:var(--red);font-style:italic}
+#cover{display:flex;flex-direction:column;justify-content:center}
+.scroll{position:relative;padding:clamp(135px,14vw,270px) 0 60px;overflow:clip;counter-reset:folio}
+.scroll section{position:relative;padding:0 9%;scroll-margin-top:95px;counter-increment:folio}
+.scroll section+section{margin-top:clamp(130px,15vw,300px)}
+.flight{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;z-index:1}
+.flight span{width:clamp(25px,4.7vw,84px);position:absolute;left:0;top:0;overflow:hidden;aspect-ratio:1;will-change:transform}
+.flight img{display:block;width:200%}
+.flight .active{stroke-opacity:.77}
+h2{font-size:clamp(46px,5.9vw,130px);text-align:center;margin:0 auto .25em;font-weight:400}
+h2:before{display:block;content:counter(folio,upper-roman);color:var(--red);font:italic clamp(18px,1.65vw,32px) Georgia,serif;letter-spacing:.09em;margin-bottom:.8em}
+#s0{padding-block:3vw 21vw}
+#s0:before{content:'';position:absolute;inset:-12vw 0 -10vw;background:url('/assets/valley.png') right bottom/cover no-repeat;mask-image:linear-gradient(transparent,black 26% 70%,transparent);mix-blend-mode:multiply;opacity:.92;pointer-events:none}
+#s0:after{content:'';position:absolute;inset:-13vw 0 -11vw;background:radial-gradient(ellipse 50% 62% at 14% 40%,#fcf1df 32%,#fcf1dfdf 54%,transparent 100%);pointer-events:none}
+#s0 article,#s0 h2{position:relative;z-index:1;margin-left:0;text-align:left;max-width:min(34vw,39ch)}
+#s0 article p:first-child:first-letter{float:left;font-size:3.7em;line-height:.82;margin:.08em .07em 0 0;color:var(--red)}
+#s0 article p:last-child{font-style:italic}
+.lead,.legend,.notes{text-align:center}
+.lead{display:block;font-size:clamp(19px,1.8vw,36px);margin:0 auto 3.6vw;max-width:44ch;line-height:1.35;color:#66452c}
+.legend{margin:2em 0 0;font-size:16px;font-style:italic;color:#795035}
+.studies li{min-width:0}
+.growth li:nth-child(1) .picture{scale:.63;rotate:-20deg}
+.growth li:nth-child(2) .picture{scale:.82}
+.growth li:nth-child(3) .picture{scale:.88}
+.studies .caption{justify-content:center}
+.studies p{text-align:center;text-wrap:pretty}
+.notes{margin:24px auto 0;max-width:600px;border:0;padding:0}
+.notes article{text-align:left}
+#s2 .spread{grid-template-columns:42% 52%}
+#s2 .plate{order:2;width:126%;align-self:start;translate:0 -8%;rotate:3deg}
+#s2 .plate img{aspect-ratio:3/2}
+#s2 h2,#s4 h2{text-align:left;margin-left:0}
+.question,.training article>p:first-of-type{font-style:italic;font-size:1.15em}
+#s4 .spread{grid-template-columns:48% 46%}
+#s4 h2{font-size:clamp(46px,5vw,108px)}
+#s4 .trainer{width:min(94%,74svh)}
+#s4 .result{min-height:0;font-size:.96em}
+#s6 h2:before{content:'Fin';letter-spacing:0}
+#s6 .sources{margin:2em auto 3em;max-width:850px}
+#s6 .bar{justify-content:center;gap:1.5em}
+.tips{border-top:0;padding-top:0;margin-top:3em}
+.tips div{border-left:1px solid #96644480;padding-left:1.1em}
+@media(min-width:961px){
+ .seasons li:nth-child(2),.seasons li:nth-child(3){padding-top:3vw}
+}
+@media(max-aspect-ratio:1/1){
+ #cover{justify-content:flex-start}
+ #s0{padding-bottom:53vw}
+ #s0 article,#s0 h2{max-width:32ch}
+ #s0:before{inset:0 0 -12vw;background-position:73% bottom;background-size:auto 67vw;mask-image:linear-gradient(transparent calc(100% - 67vw),black calc(100% - 43vw),black 78%,transparent)}
+ #s0:after{display:none}
+ #s2 .spread,#s4 .spread{display:flex;flex-direction:column;gap:20px}
+ #s2 .plate{order:0;translate:6% 0;width:110%}
+ #s2 h2,#s4 h2{text-align:center}
+ #s4 .trainer{max-width:420px}
+ .lead{margin-bottom:32px}
+}
+@media(max-width:680px){
+ header.reading{font-size:20px;padding-inline:5vw}
+ header.reading i{font-size:14px}
+ header.reading button{font-size:16px;gap:6px}
+ header.reading span{display:none}
+ .scroll section{padding-inline:10%}
+ .flight span{width:5.6vw}
+ .scroll section+section{margin-top:112px}
+ .caption{font-size:clamp(19px,5vw,26px)}
+ .studies .caption{text-align:center}
+ .care .caption{font-size:27px}
+ .care li{max-width:370px;margin:auto}
+ .care .picture{max-width:240px}
+ .notes summary{font-size:18px}
+ #s0 article{font-size:18px}
+ .tips{gap:28px}
+ #s6 .bar{text-align:center}
+}
+@media(prefers-reduced-motion:reduce){
+ .flight span,.flight .active{display:none}
+}
+
+.breeze{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden;perspective:850px}
+.breeze canvas{position:absolute;top:0;left:0;opacity:0;will-change:transform,opacity}
+.specimen img.crown{position:absolute;inset:0;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ .specimen img:first-child{clip-path:polygon(0 79%,64% 66.9%,100% 72%,100% 100%,0 100%)}
+ .specimen img.crown{clip-path:polygon(0 0,100% 0,100% 72%,64% 67.1%,0 79%);transform-origin:64% 67%;transform:rotate(calc(var(--wind,0)*.72deg))}
+ .plate{transform-origin:97% 0;transform:rotate(calc(var(--wind,0)*1deg))}
+ .plate:is(:hover,:focus-within){transform:none}
+ .seasons li:nth-child(3) .picture,.growth li:last-child .picture{transform-origin:50% 75%;transform:skewX(calc(var(--wind,0)*-.7deg))}
+ .trainer img:not(:first-child){rotate:calc(var(--wind,0)*.48deg)}
+ .flight span img{animation:drift 4s ease-in-out infinite alternate;transform-origin:25% 25%}
+ @keyframes drift{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+}
+@media(prefers-reduced-motion:reduce){
+ .breeze,.specimen img.crown{display:none}
+}
