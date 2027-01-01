@@ -1,8 +1,8 @@
 .bookMode{overflow:hidden}
-.library{height:100dvh;position:relative;overflow:hidden;background:#734225 url('/assets/desk.png') center/cover;--edge:clamp(6px,1vw,22px)}
+.library{height:100dvh;position:relative;overflow:hidden;background:#734225 url('/assets/desk.webp') center/cover;--edge:clamp(6px,1vw,22px)}
 .case{position:absolute;height:min(82dvh,118vw);aspect-ratio:2/3;left:50%;top:49%;transform:translate(-50%,-50%);perspective:180vh}
 .case:before{content:'';position:absolute;inset:1% -1.6% -1.5% 1%;background:repeating-linear-gradient(#ecddbc 0 2px,#af9972 3px,#f3e7ce 4px);border-radius:2%;box-shadow:0 4px 0 #132115,5px 16px 18px #1a0906aa,20px 26px 52px #2c120aab}
-.binding{position:absolute;width:100%;height:100%;inset:0;transform-origin:left;background:#142914 url('/assets/binding.png') center/100% 100%;border-radius:1.6%;box-shadow:1px 3px 4px #120d03a3;color:#ffdf96;text-align:center;container-type:inline-size}
+.binding{position:absolute;width:100%;height:100%;inset:0;transform-origin:left;background:#142914 url('/assets/binding.webp') center/100% 100%;border-radius:1.6%;box-shadow:1px 3px 4px #120d03a3;color:#ffdf96;text-align:center;container-type:inline-size}
 .stamp{position:absolute;left:7%;right:7%}
 .stamp{top:13%}
 .stamp strong{display:block;font:normal 20cqw/.94 'Times New Roman',serif;letter-spacing:-.06em;margin:0;background:linear-gradient(115deg,#d99d42,#fff1b3 45%,#d7a14a 84%);background-clip:text;color:transparent}
@@ -123,7 +123,7 @@
 .paper .plate:is(:hover,:focus-within){transform:none}
 .reader .breeze{z-index:1}
 @media(max-aspect-ratio:1/1){
- .library:before,.library:after{content:'';position:absolute;inset:0;background:url('/assets/desk.png') left top/180% auto no-repeat;mask-image:linear-gradient(black 0%,transparent 29%);pointer-events:none}
+ .library:before,.library:after{content:'';position:absolute;inset:0;background:url('/assets/desk.webp') left top/180% auto no-repeat;mask-image:linear-gradient(black 0%,transparent 29%);pointer-events:none}
  .library:after{background-position:right bottom;mask-image:linear-gradient(transparent 72%,black);z-index:0}
  .library>.reader,.library>.case{z-index:1}
  .library>.case{z-index:2}
@@ -211,3 +211,9 @@
  .bookMode .detail div[aria-live]{display:flow-root}
  .bookMode .detail .picture{float:left;margin-right:1em}
 }
+
+.paper.scrolls{overflow-x:clip;overflow-y:auto;align-items:flex-start;touch-action:pan-y pinch-zoom;overscroll-behavior:contain}
+.paper.scrolls>.folio,.paper.scrolls>.spread{padding-block:16px 24px}
+.edgeTurn{touch-action:pan-y pinch-zoom}
+.chapterIndex{display:grid}
+.paper.scrolls .plates .picture{max-width:min(100%,170px)}

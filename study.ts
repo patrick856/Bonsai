@@ -1,5 +1,4 @@
 export const journal = 'Bonsai'
-export const sections = ['Origins','From seed to tree','Anatomy','The passing seasons','The art of bonsai','Growing & care','Resources']
 export const refs = [
  ['Kew · Plants of the World Online','https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:927504-1'],
  ['NC State Extension · Acer palmatum','https://plants.ces.ncsu.edu/plants/acer-palmatum/'],

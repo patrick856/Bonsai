@@ -1,22 +1,21 @@
 import {hinge,fold,imprint} from './paperMotion'
 import {useState,useRef,useEffect,useLayoutEffect} from 'react'
 import {flushSync} from 'react-dom'
-import {journal,sections} from './study'
+import {journal} from './study'
+import {pages,indexOf,hashOf,pageAt} from './pages'
 import {Studies,Training} from './Tree'
 import {Inspect,Notes,Tips,Resources} from './Shared'
 import {Breeze} from './Breeze'
 import './book.css'
 
-const titles=['Contents','Japanese Maple',...sections.slice(0,6),'Care & observation','Resources']
 const key='maple.bookmark'
-const illustrations=['branch','maple','valley','growth','branch','seasons','training','care']
-const chapters=[{title:titles[1],start:1}]
+const chapters=[{title:'Japanese Maple',start:indexOf('cover')}]
 const cache=new Map<string,Promise<HTMLImageElement>>()
 function load(name:string){
  const cached=cache.get(name)
  if(cached)return cached
  const image=new Image()
- image.src='assets/'+name+'.png'
+ image.src='assets/'+name+'.webp'
  const ready=image.decode().then(()=>image).catch(error=>{
   cache.delete(name)
   throw error
@@ -28,36 +27,41 @@ function warm(names:string[]){
  for(const name of names)void load(name).catch(()=>{/* retry on navigation */})
 }
 function bookmark(){
- try{const n=Number(localStorage.getItem(key));return titles[n]?n:0}catch{return 0}
+ try{
+  const stored=localStorage.getItem(key)||''
+  // Earlier versions saved a page number.
+  const n=/^\d+$/.test(stored)?Number(stored):pages.findIndex(page=>page.id===stored)
+  return pages[n]?n:0
+ }catch{return 0}
 }
 function ChapterIndex({start,turn}:{start:number,turn:(n:number)=>void}){
- const end=chapters.find(chapter=>chapter.start>start)?.start??titles.length
+ const end=chapters.find(chapter=>chapter.start>start)?.start??pages.length
  return <nav className="chapterIndex" aria-label="Chapter sections">
-  {titles.slice(start+1,end).map((title,i)=>{
+  {pages.slice(start+1,end).map(({id,title},i)=>{
    const target=start+i+1
-   return <button key={target} onClick={()=>turn(target)}>
+   return <button key={id} onClick={()=>turn(target)}>
     {title}<span/><i>{String(target*2+1).padStart(2,'0')}</i>
    </button>
   })}
  </nav>
 }
 function Spread({page,turn}:{page:number,turn:(n:number)=>void}){
- switch(page){
- case 0:return <div className="folio contents"><div className="frontispiece"><img src="assets/branch.png" alt="Japanese maple twig and winged fruits"/><i>Acer palmatum</i></div>
+ switch(pages[page].id){
+ case 'contents':return <div className="folio contents"><div className="frontispiece"><img src="assets/branch.webp" alt="Japanese maple twig and winged fruits"/><i>Acer palmatum</i></div>
   <div><small>{journal}</small><h2>Contents</h2>{chapters.map(({title,start},i)=><button key={title} onClick={()=>turn(start)}>Chapter {i+1} · {title}<span/><i>{String(start*2+1).padStart(2,'0')}</i></button>)}</div></div>
- case 1:return <div className="folio opener">
+ case 'cover':return <div className="folio opener">
   <div className="chapterIntro">
    <div><small>Chapter I</small><h1>Japanese Maple</h1><i>Acer palmatum</i></div>
    <ChapterIndex start={page} turn={turn}/>
   </div>
-  <div className="treePlate"><div className="specimen"><img src="assets/maple.png" alt="Japanese maple bonsai"/><img className="crown" src="assets/maple.png" alt=""/></div><button onClick={()=>turn(4)}>Fig. 01 · Explore the specimen</button></div></div>
- case 2:return <div className="folio origins"><div><small>East Asia</small><h2>Origins</h2><p>Before the shallow pot and the pruning shears, there was a tree in the mountains.</p>
+  <div className="treePlate"><div className="specimen"><img src="assets/maple.webp" alt="Japanese maple bonsai"/><img className="crown" src="assets/maple.webp" alt=""/></div><button onClick={()=>turn(indexOf('anatomy'))}>Fig. 01 · Explore the specimen</button></div></div>
+ case 'origins':return <div className="folio origins"><div><small>East Asia</small><h2>Origins</h2><p>Before the shallow pot and the pruning shears, there was a tree in the mountains.</p>
  <p>The Japanese maple grows wild in southwestern Korea and central and southern Japan. It belongs to the soapberry family, <i>Sapindaceae</i>.</p></div>
- <div><img src="assets/valley.png" alt="A maple above a misty mountain valley"/><i>Follow a winged fruit as it spins away from the canopy.</i></div></div>
- case 3:case 5:case 7:return <div className="folio plates"><h2>{titles[page]}</h2><Studies sheet={page===3?'growth':page===5?'seasons':'care'}/></div>
- case 4:return <Inspect/>
- case 6:return <Training/>
- case 8:return <div className="folio observing"><div><h2>After planting</h2><Tips/></div><div><h2>Observation</h2><Notes/></div></div>
+ <div><img src="assets/valley.webp" alt="A maple above a misty mountain valley"/><i>Its winged fruits spin as they fall from the canopy.</i></div></div>
+ case 'seed':case 'seasons':case 'care':return <div className="folio plates"><h2>{pages[page].title}</h2><Studies sheet={pages[page].id==='seed'?'growth':pages[page].id==='seasons'?'seasons':'care'}/></div>
+ case 'anatomy':return <Inspect/>
+ case 'bonsai':return <Training/>
+ case 'observation':return <div className="folio observing"><div><h2>After planting</h2><Tips/></div><div><h2>Observation</h2><Notes/></div></div>
  default:return <div className="folio end"><div><small>Chapter I</small><h2>Resources</h2><i>Japanese maple</i></div><div><Resources/><button onClick={()=>turn(0)}>Return to contents ↑</button></div></div>
  }
 }
@@ -72,7 +76,7 @@ export function Book(){
   Promise.all(['desk','binding'].map(load)).then(()=>{
    if(!live)return
    status('')
-   warm(['branch',...chapters.map(c=>illustrations[c.start])])
+   warm(['branch',...chapters.map(c=>pages[c.start].art)])
   }).catch(()=>{if(live)fail(true)})
   return ()=>{live=false}
  },[attempt])
@@ -95,12 +99,12 @@ export function Book(){
  const chapter=chapters.reduce((current,next)=>next.start<=page?next:current,chapters[0])
 
  function remember(n:number){
-  if(n>0){save(n);try{localStorage.setItem(key,String(n))}catch{/* session only */}}
+  if(n>0){save(n);try{localStorage.setItem(key,pages[n].id)}catch{/* session only */}}
  }
  async function prepare(n:number){
   busy.current=true
-  const name=illustrations[n]
-  if(n>0)warm(illustrations.slice(1))
+  const name=pages[n].art
+  if(n>0)warm(pages.map(p=>p.art).filter(Boolean))
   const timer=setTimeout(()=>status('Preparing the page'),120)
   try{
    if(name)await load(name)
@@ -114,20 +118,27 @@ export function Book(){
    status('')
   }
  }
- async function open(n:number){
+ function record(n:number){
+  if(location.hash!==hashOf(n))history.pushState(null,'',hashOf(n))
+ }
+ const later=()=>setTimeout(()=>sync.current())
+ async function open(n:number,add=true){
   if(busy.current||!await prepare(n))return
+  if(add)record(n)
   flushSync(()=>{setPage(n);setOpening(true)})
   const finish=()=>{
    remember(n)
    flushSync(()=>setOpening(false))
    busy.current=false
    paper.current?.focus({preventScroll:true})
+   later()
   }
   if(reduced())finish()
   else hinge(fx.current!,reader.current!,desk.current!,false,finish)
  }
- function close(){
+ function close(add=true){
   if(busy.current)return
+  if(add)record(-1)
   clearFlips()
   busy.current=true
   flushSync(()=>setClosed(true))
@@ -135,15 +146,17 @@ export function Book(){
    flushSync(()=>{setPage(-1);setClosed(false)})
    busy.current=false
    desk.current?.querySelector('button')?.focus()
+   later()
   }
   if(reduced())finish()
   else hinge(fx.current!,reader.current!,desk.current!,true,finish)
  }
- async function turn(n:number){
+ async function turn(n:number,add=true){
   if(busy.current||n===page||document.querySelector('dialog[open]'))return
-  if(n<0||n>=titles.length)return
+  if(n<0||n>=pages.length)return
   if(!await prepare(n))return
   const previous=reduced()?null:imprint(reader.current!)
+  if(add)record(n)
   flushSync(()=>setPage(n))
   remember(n)
   paper.current!.focus({preventScroll:true})
@@ -158,7 +171,28 @@ export function Book(){
    })
    flips.current.set(sheet,stop)
   }
+  later()
  }
+ const sync=useRef(()=>{})
+ sync.current=()=>{
+  if(loading||failed||busy.current)return
+  const target=pageAt(location.hash)
+  // Rewrite an old address to its current form.
+  if(target>=0&&location.hash!==hashOf(target))history.replaceState(null,'',hashOf(target))
+  if(target===page)return
+  document.querySelectorAll<HTMLDialogElement>('dialog[open]').forEach(d=>d.close())
+  if(target<0)close(false)
+  else if(page<0)open(target,false)
+  else turn(target,false)
+ }
+ useEffect(()=>{
+  const move=()=>sync.current()
+  addEventListener('popstate',move)
+  return ()=>removeEventListener('popstate',move)
+ },[])
+ // A shared or refreshed address opens once the cover art is ready.
+ useEffect(()=>{if(!loading)sync.current()},[loading])
+ const swipe=useRef<{x:number,y:number}|null>(null)
  useLayoutEffect(()=>{
   const area=paper.current
   const spread=area?.querySelector<HTMLElement>(':scope > .folio,:scope > .spread')
@@ -172,14 +206,20 @@ export function Book(){
     return spread.getBoundingClientRect().height<=limit &&
      spread.scrollWidth<=spread.clientWidth+1
    }
+   area.classList.remove('scrolls')
    if(!fits(100)){
-    let low=1,high=100
+    let low=85,high=100
+    if(!fits(low)){
+     area.classList.add('scrolls')
+     spread.style.zoom='1'
+    }else{
     while(high-low>1){
      const mid=Math.floor((high+low)/2)
      if(fits(mid))low=mid
      else high=mid
     }
     spread.style.zoom=String(low/100)
+    }
    }
    const dialog=spread.querySelector('dialog[open]')
    if(dialog instanceof HTMLDialogElement){
@@ -210,14 +250,26 @@ export function Book(){
   function keys(e:KeyboardEvent){
    if(failed||!active||document.querySelector('dialog[open]')||e.target instanceof HTMLTextAreaElement)return
    if(e.key==='Escape')close()
-   if(e.key==='ArrowRight'||e.key==='PageDown')turn(page+1)
-   if(e.key==='ArrowLeft'||e.key==='PageUp')turn(page-1)
+   const scrolls=paper.current?.classList.contains('scrolls')
+   if(e.key==='ArrowRight'||(!scrolls&&e.key==='PageDown'))turn(page+1)
+   if(e.key==='ArrowLeft'||(!scrolls&&e.key==='PageUp'))turn(page-1)
   }
   addEventListener('keydown',keys)
   return ()=>removeEventListener('keydown',keys)
  },[page,failed])
  return <div className={'library '+(active?'opened ':'')+(opening?'opening ':'')+(closed?'closing':'')}>
-  {active&&<div className="reader" inert={failed} ref={reader}>
+  {active&&<div className="reader" inert={failed} ref={reader}
+   onTouchStart={e=>{
+    const skip=e.touches.length>1||(visualViewport?.scale??1)>1.05||(e.target as Element).closest('dialog,textarea')
+    swipe.current=skip?null:{x:e.touches[0].clientX,y:e.touches[0].clientY}
+   }}
+   onTouchEnd={e=>{
+    const from=swipe.current
+    swipe.current=null
+    if(!from)return
+    const dx=e.changedTouches[0].clientX-from.x,dy=e.changedTouches[0].clientY-from.y
+    if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)turn(page+(dx<0?1:-1))
+   }}>
    <div className="running">
     <div className="bookTabs" role="group" aria-label="Book navigation">
      <button title="Chapter index" aria-label="Chapter index" onClick={()=>turn(chapter.start)}>
@@ -226,18 +278,18 @@ export function Book(){
      <button title="All chapters" aria-label="All chapters" onClick={()=>turn(0)}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h1m4 0h11M4 12h1m4 0h11M4 18h1m4 0h11"/></svg>
      </button>
-     <button title="Close book" aria-label="Close book" onClick={close}>
+     <button title="Close book" aria-label="Close book" onClick={()=>close()}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg>
      </button>
     </div>
-    <i>{titles[page]}</i>
+    <i>{pages[page].title}</i>
    </div>
-   <div ref={paper} key={page} className="paper" tabIndex={-1} aria-label={titles[page]}
+   <div ref={paper} key={page} className="paper" tabIndex={-1} aria-label={pages[page].title}
    >
     {!opening&&!closed&&<Breeze/>}<Spread page={page} turn={turn}/>
    </div>
    {page>0&&<button className="edgeTurn left" aria-label="Previous page" onClick={()=>turn(page-1)}/>}
-   {page<titles.length-1&&<button className="edgeTurn right" aria-label="Next page" onClick={()=>turn(page+1)}/>}
+   {page<pages.length-1&&<button className="edgeTurn right" aria-label="Next page" onClick={()=>turn(page+1)}/>}
    <div className="foot" aria-live="polite"><i>{page*2+1}</i><i>{page*2+2}</i></div>
   </div>}
   <div className="motionStage" inert ref={fx}/>
@@ -245,7 +297,7 @@ export function Book(){
    <button className="binding" aria-label="Open chapter index" onClick={()=>open(0)}>
     <span className="stamp"><strong>{journal}</strong><span>A botanical journal</span></span>
    </button>
-   {saved>0&&<button className="ribbon" title={'Resume · '+titles[saved]} aria-label={'Resume reading at '+titles[saved]} onClick={()=>open(saved)}/>}
+   {saved>0&&<button className="ribbon" title={'Resume · '+pages[saved].title} aria-label={'Resume reading at '+pages[saved].title} onClick={()=>open(saved)}/>}
   </div>}
   {(loading||failed)&&<div className="bookLoader" role="status">
    {failed?<button onClick={()=>{fail(false);if(loading)retry(attempt+1)}}>Illustration unavailable · {loading?'Retry':'Return to book'}</button>:<><span/>{loading}</>}

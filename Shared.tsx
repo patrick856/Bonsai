@@ -4,9 +4,9 @@ export function Inspect(){
  const [selected,set]=useState(0)
  const options=anatomy
  return <div className="spread">
- <div className="plate"><img loading="lazy" src={'assets/branch.png'} alt={'Two maple leaves, buds and a pair of winged fruits'}/>
+ <div className="plate"><img loading="lazy" src={'assets/branch.webp'} alt={'Two maple leaves, buds and a pair of winged fruits'}/>
  {[[40,22],[59,18],[45,58]].map(([x,y],i)=><button className="pin" key={i} style={{left:x+'%',top:y+'%'}} aria-label={options[i][0]} aria-pressed={selected===i} onClick={()=>set(i)}>{i+1}</button>)}</div>
- <article><h2>Anatomy</h2><p className="question">Look closely at the first true leaves. Where do their veins meet?</p><div className="choices">{options.map(([name],i)=><button key={name} aria-pressed={selected===i} onClick={()=>set(i)}>{i+1+' · '}{name}</button>)}</div>
+ <article><h2>Anatomy</h2><p className="question">Look closely at these leaves. Where do their veins meet?</p><div className="choices">{options.map(([name],i)=><button key={name} aria-pressed={selected===i} onClick={()=>set(i)}>{i+1+' · '}{name}</button>)}</div>
  <h3>{options[selected][0]}</h3><p aria-live="polite">{options[selected][1]}</p></article></div>
 }
 export function Notes(){
@@ -26,5 +26,5 @@ export function Tips(){
 }
 export function Resources(){
  return <><div className="sources">{refs.map(([name,url])=><a key={url} href={url} target="_blank" rel="noreferrer">{name} ↗</a>)}</div>
- <div className="bar"><i>Illustrations generated for this chapter. Growth stages and pruning are schematic.</i><a href="#cover">Back to cover ↑</a></div></>
+ <div className="bar"><i>Illustrations generated for this chapter. Growth stages and pruning are schematic.</i></div></>
 }
