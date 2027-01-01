@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bonsai · Opening studies</title>
+<style>
+body{margin:0;background:#242822;color:#fff6e3;font:16px Georgia,serif}
+main{height:100dvh;display:grid;grid-template-rows:1fr auto}
+section{min-height:0;display:grid;place-items:center}
+img{width:100%;height:100%;object-fit:contain;min-height:0}
+nav{display:flex;justify-content:center;gap:2vw;padding:16px 0}
+button{font:inherit;background:none;border:1px solid transparent;color:inherit;padding:12px 1vw;cursor:pointer}
+button[aria-pressed=true]{border-color:#d6c9ae}
+button:hover{background:#394035}
+@media(max-width:520px){button{font-size:14px}}
+</style>
+<main>
+<section><img src="C.png" alt="Autumn maple overlooking a misty mountain valley"></section>
+<nav aria-label="Opening studies">
+<button data-alt="Green maple bonsai in a shallow pot">A · Specimen</button>
+<button data-alt="Red maple leaves and paired winged fruits">B · Canopy</button>
+<button data-alt="Autumn maple overlooking a misty mountain valley">C · Valley</button>
+</nav>
+</main>
+<script>
+const buttons = [...document.querySelectorAll('button')]
+const image = document.querySelector('img')
+let current = 2
+function show(i){
+  current = (i+3)%3
+  image.src = 'ABC'[current]+'.png'
+  image.alt = buttons[current].dataset.alt
+  buttons.forEach((button,index)=>button.setAttribute('aria-pressed',String(index===current)))
+}
+buttons.forEach((button,i)=>button.onclick=()=>show(i))
+document.addEventListener('keydown',event=>{
+  if(!['ArrowLeft','ArrowRight'].includes(event.key))return
+  show(current+(event.key==='ArrowLeft'?-1:1))
+  buttons[current].focus()
+})
+show(current)
+</script>
+</html>
