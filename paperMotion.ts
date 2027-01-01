@@ -14,16 +14,14 @@ export function imprint(reader:HTMLElement){
  const print=reader.cloneNode(true) as HTMLElement
  print.querySelectorAll('.breeze,.edgeTurn,dialog').forEach(el=>el.remove())
  print.querySelectorAll('img').forEach(img=>img.loading='eager')
- print.dataset.offset=String(reader.querySelector('.paper')?.scrollTop||0)
  return print
 }
 function mount(parent:HTMLElement,print:HTMLElement){
  parent.append(print)
- print.querySelector('.paper')!.scrollTop=Number(print.dataset.offset)
 }
 
 function play(stage:HTMLElement,ms:number,render:(progress:number)=>void,done:()=>void){
- let first=0
+ let first=0,frame=0
  const w=innerWidth,h=innerHeight
  function tick(now:number){
   if(!first)first=now
@@ -34,10 +32,14 @@ function play(stage:HTMLElement,ms:number,render:(progress:number)=>void,done:()
    return
   }
   render(progress)
-  requestAnimationFrame(tick)
+  frame=requestAnimationFrame(tick)
  }
  render(0)
- requestAnimationFrame(tick)
+ frame=requestAnimationFrame(tick)
+ return ()=>{
+  cancelAnimationFrame(frame)
+  stage.replaceChildren()
+ }
 }
 
 export function hinge(stage:HTMLElement,reader:HTMLElement,cover:HTMLElement,closing:boolean,done:()=>void){
@@ -92,8 +94,13 @@ export function fold(stage:HTMLElement,old:HTMLElement,reader:HTMLElement,revers
  const spine=single?(reverse?w:0):width
  const still=layer(stage,'oldPaper')
  mount(still,old)
- const shadow=layer(stage,'castShadow')
- const curl=layer(stage,'curl')
+ // Stack the flat pages underneath one another, but lift each new curl
+ // and its shadow above the preceding curls in document order.
+ const prior=stage.previousElementSibling?.querySelector<HTMLElement>('.oldPaper')
+ still.style.zIndex=String(Number(prior?.style.zIndex||0)-1)
+ const lift=layer(stage,'lift')
+ const shadow=layer(lift,'castShadow')
+ const curl=layer(lift,'curl')
  const back=layer(curl,'backPaper')
  if(!single)mount(back,imprint(reader))
  else{
@@ -112,7 +119,7 @@ export function fold(stage:HTMLElement,old:HTMLElement,reader:HTMLElement,revers
   band.style.top=-h*.5+'px'
   band.style.left=-radius+'px'
  }
- play(stage,single?590:780,p=>{
+ return play(stage,single?590:780,p=>{
   const t=ease(p)
   const a=width*(1-t)
   const bow=Math.min(width*.22,h*.19)*Math.sin(Math.PI*t)
