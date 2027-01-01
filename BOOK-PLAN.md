@@ -110,3 +110,7 @@ The first release remains a standalone Japanese maple chapter. Additional specie
 ### First garden milestone
 
 Build one outdoor corner and two Japanese maples. Start them together, change their exposure or watering, advance time and compare the visible response. Check that closing, reopening, changing speed and returning to the book preserve both plants and the reading position. Expand to more species after this complete loop works.
+
+### Reader bookmarks
+
+Keep the cover ribbon for automatic resume. Add manual bookmarks for multiple pages across chapters, with a saved list showing chapter titles and page numbers. Readers can jump to or remove a bookmark without losing other marks. Persist stable chapter and page identifiers locally.
