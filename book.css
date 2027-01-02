@@ -217,3 +217,155 @@
 .edgeTurn{touch-action:pan-y pinch-zoom}
 .chapterIndex{display:grid}
 .paper.scrolls .plates .picture{max-width:min(100%,170px)}
+.gardenArt{width:min(100%,54dvh);margin:auto;background:url('/assets/garden.webp') no-repeat;mix-blend-mode:multiply;filter:saturate(.8)}
+.field{text-align:left}
+.paper .field h2{font-size:2.15em}
+.field>div{padding-inline:11%}
+.field .choices button,.field>div>button{border-bottom:1px solid #80573272;padding:.25em 0;color:#784528}
+.field>div>i,.field .evidence{font-size:.83em;color:#784528}
+.field .evidence{display:flex;gap:.4em 1em;flex-wrap:wrap}
+.field .evidence a{text-decoration:underline;text-underline-offset:.2em}
+.planting>div:last-child{text-align:center}
+.field textarea{resize:none}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+ .gardenArt{width:min(75%,30dvh)}
+ .planting .gardenArt{width:min(65%,24dvh)}
+ .field>div{padding-inline:8%}
+ .paper .field h2{font-size:1.7em}
+ .field p{margin:.5em 0}
+ .field{line-height:1.32}
+}
+.guide .evidence{font-size:max(.72em,13px);line-height:1.45}
+.studyZoom,.diagram{width:min(100%,53dvh);display:block;margin:auto}
+.studyZoom{cursor:zoom-in;mix-blend-mode:multiply}
+.studyArt{display:block;width:100%;aspect-ratio:1;background-size:300% 200%;background-repeat:no-repeat;mix-blend-mode:multiply;filter:saturate(.85)}
+.diagram svg{width:100%;display:block}
+.comparison,.climate>div{display:flex;justify-content:space-evenly;font-style:italic}
+.comparison>div{width:50%}
+.climate .studyArt{width:85%;margin:auto}
+.climate>div{font-size:.83em;border-top:1px solid #80573262;padding-top:.5em}
+.seasonMark{color:#943728;font-weight:bold}
+.plateDialog{position:fixed;inset:0;width:min(94vw,82dvh);height:auto;max-height:96dvh;padding:2dvh 3vw;margin:auto;text-align:center;box-shadow:0 12px 50px #28140355;cursor:zoom-out;font-size:clamp(16px,2.3dvh,26px)}
+.plateDialog::backdrop{background:#291400a6}
+.plateDialog .studyArt{max-width:66dvh;margin:auto}
+.plateDialog button{color:var(--red);font-style:italic}
+.journalPage .evidence{display:grid;gap:.55em}
+.journalPage p i{font-size:.8em}
+@media(min-width:761px) and (min-aspect-ratio:1/1){
+}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+ .gardenOpener .gardenArt{width:min(65%,clamp(85px,calc(64dvh - 320px),26dvh))}
+ .gardenOpener .chapterIndex button{min-height:30px;padding:.22em 0}
+ .guide .evidence{gap:.2em .8em}
+ .guide{gap:1dvh}
+ .journalPage .evidence{gap:.35em}
+}
+@media(max-height:700px) and (max-width:760px){
+ .journalPage textarea{height:4em}
+ .gardenOpener .chapterIndex button{min-height:26px}
+}
+.guide .figurePage{text-align:center;padding-inline:10%}
+.guide .figurePage p,.guide .reading p{margin:.45em 0}
+.guide .reading{padding-inline:10%}
+.guide .reading section+section{margin-top:1em}
+.guide .reading h3{font-size:1.32em;letter-spacing:-.03em;color:#794627;line-height:1.1;margin:0}
+.guide .evidence{margin-top:1.2em;border-top:1px solid #80573244;padding-top:.65em}
+.guide .studyZoom,.guide .diagram{width:min(100%,39dvh)}
+.guide .studyZoom{border:none;padding:0}
+.guide .diagram:has(.comparison){width:100%}
+.guide .diagram:has(.climate){width:min(100%,34dvh)}
+.demoControl{display:flex;justify-content:center;align-items:baseline;gap:.7em;flex-wrap:wrap;font-size:.86em;margin-top:.5em}
+.demoControl button{color:var(--red);text-decoration:underline;text-underline-offset:4px}
+.guide .demoControl button{min-height:30px}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+ .guide .figurePage,.guide .reading{padding:0 7%}
+ .guide .reading h3{font-size:1.16em}
+ .guide .figurePage p,.guide .reading p{margin:.28em 0}
+ .guide .reading section+section{margin-top:.65em}
+ .guide .studyZoom,.guide .diagram,.guide .diagram:has(.climate){width:min(52%,20dvh)}
+ .guide .diagram:has(.comparison){width:min(85%,32dvh)}
+ .guide .climate>div{width:155%;margin-left:-27.5%;font-size:13px}
+ .guide .evidence{margin-top:.6em;padding-top:.45em}
+ .guide .demoControl{margin:0;gap:.2em .75em}
+}
+@media(max-height:700px) and (max-width:760px){
+ .guide .studyZoom,.guide .diagram,.guide .diagram:has(.climate){width:15dvh}
+ .guide .diagram:has(.comparison){width:24dvh}
+ .guide .climate>div{width:220%;margin-left:-60%}
+ .guide .figurePage small{font-size:11px}
+ .guide .figurePage h2{margin:.08em 0}
+ .guide .reading section+section{margin-top:.4em}
+}
+.guide .valley{height:37dvh;mix-blend-mode:multiply;mask-image:radial-gradient(ellipse,black 45%,transparent 72%)}
+.guide .plate{width:min(100%,40dvh);mix-blend-mode:multiply}
+.guide .pin{display:grid;place-items:center;background:#fff5df;color:#612f1f;width:1.65em;height:1.65em}
+.bonsaiSource{font-size:.8em;margin-left:1em;font-style:italic;color:var(--red)}
+.training .result{min-height:0;margin:.65em 0}
+.paper .training h2{font-size:2.25em}
+.paper .training article>p:first-of-type{font-size:1em}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+ .guide .valley{height:19dvh}
+ .guide .plate{width:min(60%,23dvh)}
+ .paper .training .trainer{width:min(64%,26dvh)}
+ .paper .training article{line-height:1.28}
+ .training .choices{margin:.1em 0 .45em}
+ .training article p{margin:.45em 0}
+ .training .result{min-height:0}
+ .paper .end .sources{gap:.45em}
+ .end textarea{height:4.5em}
+ .end .notes article{font-size:16px}
+ .paper .tips{gap:.65em}
+ .paper .tips h3{margin:0 0 .12em}
+}
+@media(max-height:700px) and (max-width:760px){
+ .guide .valley{height:14dvh}
+ .paper .end .sources{font-size:15px;line-height:1.2;gap:.42em}
+ .paper .end .bar{margin:.55em 0;font-size:14px}
+ .paper .end .notes p{margin:.4em 0}
+ .end .notes textarea{height:3.5em;padding:.3em;margin:.45em 0}
+ .paper .end h2{margin:0;font-size:1.8em}
+ .paper .end{gap:6px}
+ .guide .demoControl{font-size:.78em}
+}
+.bedWater{border-block:1px solid #75432d55;margin:1.2em auto;padding:.8em 0;display:grid;grid-template-columns:1fr 1fr;gap:.65em;font-size:.9em}
+.bedWater input{color:inherit;font:inherit;font-size:1.2em;text-align:center;background:#fff5;border:1px solid #92633877;border-radius:2px;margin:.3em 0 0;padding:.3em;min-width:0}
+.bedWater output{grid-column:1/-1;font-style:italic;color:var(--red);font-size:1.13em}
+.bedWater label{min-width:0}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+ .bedWater{padding:.45em 0;gap:.35em;margin:.35em auto}
+ .bedWater input{font-size:16px}
+ .gardenOpener .chapterIndex button{padding:.13em 0}
+}
+@media(max-height:700px) and (max-width:760px){
+ .gardenOpener .chapterIndex button{font-size:16px}
+ .gardenOpener .gardenArt{width:14dvh}
+}
+.observing .evidence{display:flex;flex-wrap:wrap;gap:.3em .9em;font-size:.8em;color:var(--red)}
+.journalPage .evidence{gap:.32em}
+@media(max-height:700px) and (max-width:760px){
+ .journalPage .evidence{font-size:14px;display:flex;gap:.3em .75em}
+ .paper .observing .tips{font-size:16px;line-height:1.26;gap:.5em}
+ .paper .observing h2{font-size:1.8em}
+ .observing p{margin:.4em 0}
+}
+@media(max-height:700px) and (max-width:760px){
+ .guide .reading,.guide .figurePage{padding-inline:6%}
+ .guide .evidence{font-size:13px;line-height:1.22;gap:.15em .6em}
+ .guide .bedWater{font-size:14px;padding:.25em 0}
+ .guide .bedWater input{margin:0;padding:.15em}
+ .guide .bedWater output{font-size:15px}
+}
+.treePortrait{width:min(100%,53dvh);margin:auto;mix-blend-mode:multiply}
+.treeCell{background-size:300% 300%;clip-path:inset(1%)}
+.journalPage:has(.evidence a:nth-child(10)) .evidence{font-size:.78em;gap:.26em}
+.contents button{padding:.32em 0}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+ .treePortrait{width:min(65%,22dvh)}
+ .gardenOpener:has(.treePortrait) .chapterIndex button{min-height:28px;padding:.13em 0}
+ .journalPage:has(.evidence a:nth-child(10)) .evidence{display:flex;gap:.28em .8em}
+}
+@media(max-height:700px) and (max-width:760px){
+ .treePortrait{width:14dvh}
+ .gardenOpener:has(.treePortrait) .chapterIndex button{min-height:26px}
+ .contents button{padding:.23em 0}
+}

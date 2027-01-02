@@ -1,5 +1,5 @@
 import {useRef, useState} from 'react'
-import {plates} from './study'
+import {plates,refs} from './study'
 
 type Sheet = keyof typeof plates
 function Picture({sheet, index}:{sheet:Sheet,index:number}) {
@@ -20,7 +20,7 @@ export function Studies({sheet}:{sheet:Sheet}) {
   const move=(by:number)=>select(i=>(i+by+items.length)%items.length)
   return <>
     <div className="lead">
-      <i>{sheet==='care'?'Below the branches, the roots need space. Start with a young maple in its nursery pot.':sheet==='growth'?'Inside each winged fruit is the beginning of a tree.':'Watch the branches disappear beneath the leaves and emerge again.'}</i>
+      <i>{sheet==='care'?'Use these steps for a patio pot. Shallow bonsai pots need different care.':sheet==='growth'?'Seeds can grow into different-looking trees. If you bought a young maple, go straight to planting.':'This example follows a UK garden. Watch your own buds and local frost dates.'}</i>
 
     </div>
     <ol className={'studies '+sheet}>
@@ -31,7 +31,7 @@ export function Studies({sheet}:{sheet:Sheet}) {
         </button>
         <p>{caption}</p>
       </li>)}
-    </ol><div className="legend">{sheet==='growth'?'Details shown at different scales · ':''}Select a study to enlarge</div>
+    </ol><div className="legend">Tap a picture to enlarge it · <a href={refs[3][1]} target="_blank" rel="noreferrer">RHS growing guide ↗</a></div>
     <dialog className="detail" ref={modal} aria-label="Enlarged illustration"
       onKeyDown={e=>{if(e.key==='ArrowRight')move(1);if(e.key==='ArrowLeft')move(-1)}}>
       <div className="bar"><small>Acer palmatum · 0{active+1} / 04</small><button onClick={()=>modal.current?.close()}>Close ×</button></div>
@@ -66,13 +66,15 @@ export function Training(){
         style={{clipPath,opacity:cut.includes(i)?0:1,transform:'rotate('+(i===2?angle:0)+'deg)'}}/>)}
     </div>
     <article>
-      <h2>The art of bonsai</h2>
-      <p>Winter reveals the structure a grower works with. Which shoot sets the height? Try a cut on this practice tree.</p>
+      <h2>Shape a bonsai</h2>
+      <p>Try cutting the upright shoot in this drawing. Watch how the outline changes, then undo the cut. Leave your real tree untouched.</p>
+      <small>Remove a shoot</small>
       <div className="choices">{names.map((name,i)=><button key={i} disabled={cut.includes(i)||cut.length===2} onClick={()=>change({cut:[...cut,i],angle})}>Cut {name.toLowerCase()}</button>)}</div>
-      <small>Right branch</small>
+      <small>Move the right shoot</small>
       <div className="choices">{[-11,0,14].map((a,i)=><button key={a} disabled={cut.includes(2)} aria-pressed={angle===a} onClick={()=>{if(angle!==a)change({cut,angle:a})}}>{i===1?'Original':targets[i]}</button>)}</div>
-      <p className="result" aria-live="polite">{cut.length===2?'Only one shoot remains. Undo a cut to restore a fuller crown.':cut.includes(1)?'The two side shoots now define a lower, wider crown.':cut.length?'Removing a side shoot changes the balance, but the top stays just as high.':angle?'Follow the space between the trunk and the right shoot as its angle changes.':'This is a study of shape. Real pruning depends on the tree’s health and the season.'}</p>
+      <p className="result" aria-live="polite">{cut.length===2?'Only one shoot remains. Undo a cut to restore a fuller shape.':cut.includes(1)?'The two side shoots now make a lower, wider outline.':cut.length?'The tree is still as tall, but one side is lighter. Undo to restore the shoot.':angle?'Look at the gap between the trunk and the right shoot.':'On a real bonsai, leave weak growth alone. Pruning depends on health and season.'}</p>
       <button disabled={history.length===1} onClick={()=>save(history.slice(0,-1))}>Undo</button>　<button onClick={()=>save([initial])}>Reset tree</button>
+      <a className="bonsaiSource" href={refs[5][1]} target="_blank" rel="noreferrer">Bonsai care ↗</a>
     </article>
   </div>
 }

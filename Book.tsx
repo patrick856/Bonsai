@@ -1,15 +1,17 @@
+import {garden} from './garden'
+import {BotanicalPlate,GardenSpread} from './GardenSpread'
 import {hinge,fold,imprint} from './paperMotion'
 import {useState,useRef,useEffect,useLayoutEffect} from 'react'
 import {flushSync} from 'react-dom'
 import {journal} from './study'
 import {pages,indexOf,hashOf,pageAt} from './pages'
 import {Studies,Training} from './Tree'
-import {Inspect,Notes,Tips,Resources} from './Shared'
+import {Inspect,Notes,Tips,Resources,SiteGuide} from './Shared'
 import {Breeze} from './Breeze'
 import './book.css'
 
 const key='maple.bookmark'
-const chapters=[{title:'Japanese Maple',start:indexOf('cover')}]
+const chapters=[{title:'Japanese Maple',start:indexOf('cover')},...garden.map(p=>({title:p.name,start:indexOf(p.slug)}))]
 const cache=new Map<string,Promise<HTMLImageElement>>()
 function load(name:string){
  const cached=cache.get(name)
@@ -30,7 +32,9 @@ function bookmark(){
  try{
   const stored=localStorage.getItem(key)||''
   // Earlier versions saved a page number.
-  const n=/^\d+$/.test(stored)?Number(stored):pages.findIndex(page=>page.id===stored)
+  const legacy=['contents','cover','origins','seed','anatomy','seasons','bonsai','care','observation','sources']
+  const id=/^\d+$/.test(stored)?legacy[Number(stored)]:stored
+  const n=pages.findIndex(page=>page.id===id)
   return pages[n]?n:0
  }catch{return 0}
 }
@@ -46,23 +50,38 @@ function ChapterIndex({start,turn}:{start:number,turn:(n:number)=>void}){
  </nav>
 }
 function Spread({page,turn}:{page:number,turn:(n:number)=>void}){
+ const plant=garden.find(p=>p.slug===pages[page].id.split('/')[0])
+ if(plant){
+  const start=indexOf(plant.slug)
+  if(page===start)return <div className="folio opener gardenOpener">
+   <div className="chapterIntro">
+    <div><small>Chapter {chapters.findIndex(c=>c.start===start)+1}</small><h1>{plant.name}</h1><i>{plant.latin}</i></div>
+    <ChapterIndex start={start} turn={turn}/>
+   </div>
+   <div className="treePlate"><BotanicalPlate plant={plant}/><button onClick={()=>turn(start+1)}>{plant.scope} →</button></div>
+  </div>
+  return <GardenSpread plant={plant} section={page-start} back={()=>turn(0)}/>
+ }
  switch(pages[page].id){
  case 'contents':return <div className="folio contents"><div className="frontispiece"><img src="assets/branch.webp" alt="Japanese maple twig and winged fruits"/><i>Acer palmatum</i></div>
   <div><small>{journal}</small><h2>Contents</h2>{chapters.map(({title,start},i)=><button key={title} onClick={()=>turn(start)}>Chapter {i+1} · {title}<span/><i>{String(start*2+1).padStart(2,'0')}</i></button>)}</div></div>
  case 'cover':return <div className="folio opener">
   <div className="chapterIntro">
-   <div><small>Chapter I</small><h1>Japanese Maple</h1><i>Acer palmatum</i></div>
+   <div><small>Chapter 1</small><h1>Japanese Maple</h1><i>Acer palmatum</i></div>
    <ChapterIndex start={page} turn={turn}/>
   </div>
-  <div className="treePlate"><div className="specimen"><img src="assets/maple.webp" alt="Japanese maple bonsai"/><img className="crown" src="assets/maple.webp" alt=""/></div><button onClick={()=>turn(indexOf('anatomy'))}>Fig. 01 · Explore the specimen</button></div></div>
- case 'origins':return <div className="folio origins"><div><small>East Asia</small><h2>Origins</h2><p>Before the shallow pot and the pruning shears, there was a tree in the mountains.</p>
- <p>The Japanese maple grows wild in southwestern Korea and central and southern Japan. It belongs to the soapberry family, <i>Sapindaceae</i>.</p></div>
- <div><img src="assets/valley.webp" alt="A maple above a misty mountain valley"/><i>Its winged fruits spin as they fall from the canopy.</i></div></div>
+  <div className="treePlate"><div className="specimen"><img src="assets/maple.webp" alt="Japanese maple bonsai"/><img className="crown" src="assets/maple.webp" alt=""/></div><button onClick={()=>turn(indexOf('anatomy'))}>Meet the maple</button></div></div>
+ case 'origins':return <SiteGuide/>
  case 'seed':case 'seasons':case 'care':return <div className="folio plates"><h2>{pages[page].title}</h2><Studies sheet={pages[page].id==='seed'?'growth':pages[page].id==='seasons'?'seasons':'care'}/></div>
  case 'anatomy':return <Inspect/>
  case 'bonsai':return <Training/>
- case 'observation':return <div className="folio observing"><div><h2>After planting</h2><Tips/></div><div><h2>Observation</h2><Notes/></div></div>
- default:return <div className="folio end"><div><small>Chapter I</small><h2>Resources</h2><i>Japanese maple</i></div><div><Resources/><button onClick={()=>turn(0)}>Return to contents ↑</button></div></div>
+ case 'observation':return <div className="folio observing"><div><h2>Watering</h2><Tips/></div><div><h2>Brown leaf edges?</h2><p>Sun, wind and drought can scorch leaves. If the soil is wet, check drainage and provide afternoon shade before adding water.</p>
+  <nav className="evidence">
+   <a href="https://www.rhs.org.uk/plants/acer/japanese-maples/growing-guide" target="_blank" rel="noreferrer">RHS · Watering ↗</a>
+   <a href="https://www.bonsaiempire.com/tree-species/deciduous/maple" target="_blank" rel="noreferrer">Bonsai care ↗</a>
+   <a href="https://plants.ces.ncsu.edu/plants/acer-palmatum/" target="_blank" rel="noreferrer">Leaf scorch ↗</a>
+  </nav></div></div>
+ default:return <div className="folio end"><Notes/><div><Resources/><button onClick={()=>turn(0)}>Return to contents ↑</button></div></div>
  }
 }
 
@@ -104,7 +123,8 @@ export function Book(){
  async function prepare(n:number){
   busy.current=true
   const name=pages[n].art
-  if(n>0)warm(pages.map(p=>p.art).filter(Boolean))
+  if(name==='garden')warm([pages[n+1].art,'watering'])
+  if(n>0&&n<chapters[1].start)warm(pages.slice(1,chapters[1].start).map(p=>p.art).filter(Boolean))
   const timer=setTimeout(()=>status('Preparing the page'),120)
   try{
    if(name)await load(name)
@@ -248,7 +268,7 @@ export function Book(){
  useEffect(()=>{
 
   function keys(e:KeyboardEvent){
-   if(failed||!active||document.querySelector('dialog[open]')||e.target instanceof HTMLTextAreaElement)return
+   if(failed||!active||document.querySelector('dialog[open]')||e.target instanceof HTMLTextAreaElement||e.target instanceof HTMLInputElement)return
    if(e.key==='Escape')close()
    const scrolls=paper.current?.classList.contains('scrolls')
    if(e.key==='ArrowRight'||(!scrolls&&e.key==='PageDown'))turn(page+1)
@@ -260,7 +280,7 @@ export function Book(){
  return <div className={'library '+(active?'opened ':'')+(opening?'opening ':'')+(closed?'closing':'')}>
   {active&&<div className="reader" inert={failed} ref={reader}
    onTouchStart={e=>{
-    const skip=e.touches.length>1||(visualViewport?.scale??1)>1.05||(e.target as Element).closest('dialog,textarea')
+    const skip=e.touches.length>1||(visualViewport?.scale??1)>1.05||(e.target as Element).closest('dialog,textarea,input,label')
     swipe.current=skip?null:{x:e.touches[0].clientX,y:e.touches[0].clientY}
    }}
    onTouchEnd={e=>{
